@@ -46,7 +46,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from reanalysis_merged_omissions import MARKET_PATH, bh, comparisons, welch
+from reanalysis_merged_omissions import MARKET_PATH, bh_adjusted_p, comparisons, welch
 
 ROOT = Path(__file__).resolve().parents[1]
 RAW_PATH = ROOT / "data" / "korea_market_data.csv"
@@ -138,7 +138,8 @@ def full_table(df: pd.DataFrame, series: dict) -> pd.DataFrame:
                 rows.append({"비교": name, "자산": a, "자산명": NAMES[a], "윈도우": win,
                              "차이": diff, "p": p, "N_이벤트": n1, "N_대조": n2})
     out = pd.DataFrame(rows)
-    out["BH_통과"] = out.groupby("비교")["p"].transform(bh)
+    adjusted_p = out.groupby("비교")["p"].transform(bh_adjusted_p)
+    out["BH_통과"] = adjusted_p <= 0.10
     return out
 
 
